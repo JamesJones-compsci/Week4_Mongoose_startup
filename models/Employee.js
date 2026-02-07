@@ -60,17 +60,35 @@ const EmployeeSchema = new mongoose.Schema({
 });
 
 //Declare Virtual Fields
-
+EmployeeSchema.virtual('fullname')
+  .get(function(){
+    return `${this.firstname} ${this.lastname}`
+  })
+  .set(function(value){
+    // optionally - split strings to assign to firstname and lastname
+    console.log('fullname set - ', value);
+  })
 
 //Custom Schema Methods
 //1. Instance Method Declaration
+EmployeeSchema.methods.getFullName = function(){
+  return `${this.firstname} ${this.lastname}`
+}
+
+EmployeeSchema.methods.getFormattedSalary = function(){
+  return `CAD ${this.salary}`
+}
 
 
 //2. Static method declararion
-
+EmployeeSchema.static("getEmployeeByFirstName", function(value){
+  return this.find(({firstname : new RegExp(value, 'i')}))
+})
 
 //Writing Query Helpers
-
+EmployeeSchema.query.byFirstName = function(fname){
+  return this.where({firstname : new RegExp(fname, 'i')})
+}
 
 //Pre middleware
 EmployeeSchema.pre('save', function(){

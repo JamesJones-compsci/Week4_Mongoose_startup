@@ -35,9 +35,9 @@ app.get('/employees', async (req, res) => {
 //test URL - http://localhost:8081/employee?id=60174acfcde1ab2e78a3a9b0
 app.get('/employee', async (req, res) => {
 
-  const employees = await employeeModel.find({_id: req.query.id});
-  //const employees = await employeeModel.findById(req.query.id);
-  // const employees = await employeeModel.find({_id: req.query.id}).select("firstname lastname salary");
+  // const employees = await employeeModel.find({_id: req.query.id});       // returns array of objects
+  // const employees = await employeeModel.findById(req.query.id);             // returns single document ; object
+  const employees = await employeeModel.find({_id: req.query.id}).select("firstname lastname salary");
 
   try {
     res.send(employees);
@@ -51,22 +51,27 @@ app.get('/employee', async (req, res) => {
 app.get('/employees/firstname/:name', async (req, res) => {
 
   const name = req.params.name
-  const employees = await employeeModel.find({firstname : new RegExp(name, 'i')});
+  // const employees = await employeeModel.find({firstname : new RegExp(name, 'i')});  // 'i' - case insensitive search
 
   //Using Static method
-  //const employees = await employeeModel.getEmployeeByFirstName(name)
+  const employees = await employeeModel.getEmployeeByFirstName(name)
   
   //Using Query Helper
-  //const employees = await employeeModel.findOne().byFirstName(name)
+  // const employees = await employeeModel.findOne().byFirstName(name)
   
-  //Using Virtual Field Name
-  //console.log(employees[0].fullname)
-
-  //Using Instance method
-  //console.log(employees[0].getFullName())
   
   try {
     if(employees.length != 0){
+
+      //Using Virtual Field Name
+      console.log('fullname : ', employees[0].fullname)
+
+      //Using Instance method
+      console.log('fullname : ', employees[0].getFullName())
+
+      //Using Instance method
+      console.log('formatted salary : ', employees[0].getFormattedSalary())
+
       res.send(employees);
     }else{
       res.send(JSON.stringify({status:false, message: "No data found"}))
